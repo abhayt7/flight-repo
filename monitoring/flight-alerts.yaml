@@ -1,0 +1,26 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: flight-reservation-alerts
+  namespace: flight-reservation
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: flight-reservation.rules
+      rules:
+        - alert: FlightBackendTargetDown
+          expr: up{namespace="flight-reservation", service=~"reservation|checkin"} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: Flight backend scrape target is down
+            description: Prometheus cannot scrape a flight backend for more than two minutes.
+        - alert: FlightBackendHighCPU
+          expr: sum(rate(container_cpu_usage_seconds_total{namespace="flight-reservation",container!=""}[5m])) by (pod) > 0.8
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Flight backend pod CPU is high

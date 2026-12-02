@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: flight-app-config
+  namespace: flight-reservation
+data:
+  RESERVATION_DB_URL: "jdbc:mysql://REPLACE_WITH_RDS_ENDPOINT:3306/flightdb?useSSL=true&serverTimezone=UTC"
+  CHECKIN_DB_URL: "jdbc:mysql://REPLACE_WITH_RDS_ENDPOINT:3306/checkin_db?useSSL=true&serverTimezone=UTC"
+  BOOKING_SERVICE_URL: "http://reservation:8080/api/bookings"
+  FRONTEND_URL: "https://REPLACE_WITH_YOUR_DOMAIN"

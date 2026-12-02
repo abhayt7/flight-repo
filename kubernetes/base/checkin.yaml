@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkin
+  namespace: flight-reservation
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  selector:
+    matchLabels: { app: checkin }
+  template:
+    metadata:
+      labels: { app: checkin }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/actuator/prometheus"
+        prometheus.io/port: "8081"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: checkin
+          image: REPLACE_WITH_ECR_CHECKIN_IMAGE:REPLACE_WITH_IMMUTABLE_TAG
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 8081 }]
+          env:
+            - name: SERVER_PORT
+              value: "8081"
+            - name: SPRING_DATASOURCE_URL
+              valueFrom: { configMapKeyRef: { name: flight-app-config, key: CHECKIN_DB_URL } }
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom: { secretKeyRef: { name: flight-app-secrets, key: username } }
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom: { secretKeyRef: { name: flight-app-secrets, key: password } }
+            - name: JWT_SECRET
+              valueFrom: { secretKeyRef: { name: flight-app-secrets, key: jwt-secret } }
+            - name: BOOKING_SERVICE_URL
+              valueFrom: { configMapKeyRef: { name: flight-app-config, key: BOOKING_SERVICE_URL } }
+            - name: FRONTEND_URL
+              valueFrom: { configMapKeyRef: { name: flight-app-config, key: FRONTEND_URL } }
+            - name: SPRING_JPA_HIBERNATE_DDL_AUTO
+              value: "validate"
+          startupProbe:
+            httpGet: { path: /actuator/health, port: http }
+            failureThreshold: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 200m, memory: 384Mi }
+            limits: { cpu: "1", memory: 768Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkin
+  namespace: flight-reservation
+  labels: { app: checkin }
+spec:
+  type: ClusterIP
+  selector: { app: checkin }
+  ports: [{ name: http, port: 8081, targetPort: http }]

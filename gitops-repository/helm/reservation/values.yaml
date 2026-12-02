@@ -1,0 +1,17 @@
+replicaCount: 2
+backend: true
+image:
+  repository: REPLACE_WITH_ECR_RESERVATION_REPOSITORY
+  tag: "REPLACE_WITH_IMMUTABLE_TAG"
+  pullPolicy: IfNotPresent
+service:
+  port: 8080
+  targetPort: 8080
+resources:
+  requests: { cpu: 250m, memory: 512Mi }
+  limits: { cpu: "1", memory: 1Gi }
+config:
+  jwtSecretKey: jwt-secret
+  datasourceUrl: "jdbc:mysql://REPLACE_WITH_RDS_ENDPOINT:3306/flightdb?useSSL=true&serverTimezone=UTC"
+  frontendUrl: "https://REPLACE_WITH_YOUR_DOMAIN"
+secretName: flight-app-secrets

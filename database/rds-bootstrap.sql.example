@@ -1,0 +1,7 @@
+-- Run only from a trusted administration host inside the VPC.
+-- Replace the password placeholder with a generated value and store that same value in AWS Secrets Manager.
+CREATE DATABASE IF NOT EXISTS checkin_db CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER IF NOT EXISTS 'flightapp'@'%' IDENTIFIED BY 'REPLACE_WITH_RANDOM_APP_PASSWORD';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES ON flightdb.* TO 'flightapp'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES ON checkin_db.* TO 'flightapp'@'%';
+FLUSH PRIVILEGES;

@@ -1,0 +1,18 @@
+replicaCount: 2
+backend: false
+image:
+  repository: REPLACE_WITH_ECR_FRONTEND_REPOSITORY
+  tag: "REPLACE_WITH_IMMUTABLE_TAG"
+  pullPolicy: IfNotPresent
+service:
+  port: 80
+  targetPort: 8080
+resources:
+  requests: { cpu: 100m, memory: 64Mi }
+  limits: { cpu: 500m, memory: 256Mi }
+ingress:
+  enabled: true
+  className: nginx
+  host: REPLACE_WITH_YOUR_DOMAIN
+  tls: true
+  tlsSecretName: flight-reservation-tls

@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reservation
+  namespace: flight-reservation
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  selector:
+    matchLabels: { app: reservation }
+  template:
+    metadata:
+      labels: { app: reservation }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/actuator/prometheus"
+        prometheus.io/port: "8080"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: reservation
+          image: REPLACE_WITH_ECR_RESERVATION_IMAGE:REPLACE_WITH_IMMUTABLE_TAG
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 8080 }]
+          env:
+            - name: SPRING_DATASOURCE_URL
+              valueFrom: { configMapKeyRef: { name: flight-app-config, key: RESERVATION_DB_URL } }
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom: { secretKeyRef: { name: flight-app-secrets, key: username } }
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom: { secretKeyRef: { name: flight-app-secrets, key: password } }
+            - name: JWT_SECRET
+              valueFrom: { secretKeyRef: { name: flight-app-secrets, key: jwt-secret } }
+            - name: BOOTSTRAP_ADMIN_USERNAME
+              valueFrom: { secretKeyRef: { name: flight-app-secrets, key: admin-username, optional: true } }
+            - name: BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom: { secretKeyRef: { name: flight-app-secrets, key: admin-password, optional: true } }
+            - name: FRONTEND_URL
+              valueFrom: { configMapKeyRef: { name: flight-app-config, key: FRONTEND_URL } }
+            - name: SPRING_JPA_HIBERNATE_DDL_AUTO
+              value: "validate"
+          startupProbe:
+            httpGet: { path: /actuator/health, port: http }
+            failureThreshold: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reservation
+  namespace: flight-reservation
+  labels: { app: reservation }
+spec:
+  type: ClusterIP
+  selector: { app: reservation }
+  ports: [{ name: http, port: 8080, targetPort: http }]
