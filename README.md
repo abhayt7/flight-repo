@@ -1,106 +1,329 @@
-<<<<<<< HEAD
-# Flight Reservation System — DevOps Practice Project
+# Flight Reservation System – End-to-End DevOps Project
 
-This is an implementation workspace built from the Flight Reservation System ZIP supplied for this exercise. It retains the original React frontend and two Spring Boot backend services, then adds repeatable local container deployment and a learning path for AWS EKS, Terraform, Helm, Jenkins, Argo CD and monitoring.
+## Project Overview
 
-## Actual application components
+This project demonstrates an end-to-end DevOps implementation of a Flight Reservation System using AWS, Docker, Kubernetes, Terraform, Jenkins, GitOps, and monitoring tools.
 
-- `frontend/` — React 19 + Vite frontend
-- `FlightReservationApplication/` — Java 17 / Spring Boot reservation API
-- `FlightCheckInApplication/` — Java 17 / Spring Boot check-in API
-- `database/` — Flyway migrations and RDS bootstrap example
+The application consists of a React frontend, two Spring Boot backend services, and a MySQL database.
 
-This is one frontend plus two backend services. Do not describe it as five independently deployed microservices unless you add and verify more services.
+The objective is to automate infrastructure provisioning, application builds, containerization, security scanning, continuous integration, continuous deployment, and monitoring.
 
-## Start locally on Ubuntu with Docker
+## Application Architecture
 
-1. Install Docker Engine and the Docker Compose plugin. Verify `docker --version` and `docker compose version`.
-2. From the repository root:
+| Component | Technology | Responsibility |
+|---|---|---|
+| Frontend | React 19, Vite | User interface |
+| Reservation API | Java 17, Spring Boot 3.3.5 | Flight search, bookings and user management |
+| Check-in API | Java 17, Spring Boot 3.3.5 | Flight check-in |
+| Database | MySQL 8 | Persistent application data |
+| Database migrations | Flyway | Schema version management |
+
+## DevOps Technology Stack
+
+| Category | Technology |
+|---|---|
+| Source Control | Git, GitHub |
+| Build | Maven, npm |
+| Containerization | Docker |
+| Container Orchestration | Kubernetes, AWS EKS |
+| Infrastructure as Code | Terraform |
+| Container Registry | AWS ECR |
+| Cloud Provider | AWS |
+| CI/CD | Jenkins |
+| Code Quality | SonarQube |
+| Image Security | Trivy |
+| Package Management | Helm |
+| GitOps | Argo CD |
+| Monitoring | Prometheus, Grafana |
+| Cloud Monitoring | AWS CloudWatch |
+| Secrets Management | AWS Secrets Manager |
+| Networking | VPC, ALB/NLB, NGINX Ingress |
+| TLS | cert-manager, Let's Encrypt |
+
+## Target AWS Architecture
+
+The infrastructure is designed for the AWS Mumbai region (ap-south-1).
+
+- Custom VPC with public and private subnets across two Availability Zones.
+- Internet Gateway and NAT Gateway.
+- Amazon EKS managed Kubernetes cluster.
+- EKS managed worker nodes.
+- Amazon ECR repositories for three application images.
+- Private Amazon RDS MySQL database.
+- AWS Secrets Manager for application credentials.
+- Kubernetes Ingress for application routing.
+- Prometheus and Grafana for observability.
+- CloudWatch for AWS infrastructure monitoring.
+
+## CI/CD Pipeline
+
+The Jenkins pipeline automates the following stages:
+
+1. Checkout application source code from GitHub.
+2. Compile and test both Spring Boot applications.
+3. Install frontend dependencies.
+4. Run frontend linting and production build.
+5. Perform SonarQube code analysis.
+6. Build Docker images.
+7. Scan images using Trivy.
+8. Push immutable image tags to Amazon ECR.
+9. Update image tags in a separate GitOps repository.
+10. Argo CD detects the changes and deploys the new versions to EKS.
+
+## Deployment Workflow
+
+```text
+Developer
+   |
+   v
+GitHub Application Repository
+   |
+   v
+Jenkins CI Pipeline
+   |
+   +--> Maven Tests
+   +--> Frontend Build
+   +--> SonarQube
+   +--> Trivy Scan
+   |
+   v
+Docker Images
+   |
+   v
+Amazon ECR
+   |
+   v
+GitOps Repository
+   |
+   v
+Argo CD
+   |
+   v
+Amazon EKS
+   |
+   +--> Frontend
+   +--> Reservation API
+   +--> Check-in API
+   |
+   v
+Amazon RDS MySQL
+```
+
+## Repository Structure
+
+```text
+flight-reservation-system/
+|
++-- frontend/
+|   +-- src/
+|   +-- Dockerfile
+|   +-- nginx.conf
+|   +-- package.json
+|
++-- FlightReservationApplication/
+|   +-- src/
+|   +-- pom.xml
+|   +-- Dockerfile
+|
++-- FlightCheckInApplication/
+|   +-- src/
+|   +-- pom.xml
+|   +-- Dockerfile
+|
++-- database/
+|   +-- init.sql
+|   +-- rds-bootstrap.sql.example
+|
++-- deploy/
+|   +-- local/
+|       +-- docker-compose.yml
+|
++-- terraform/
+|   +-- bootstrap-state/
+|   +-- network.tf
+|   +-- iam-eks.tf
+|   +-- data.tf
+|   +-- variables.tf
+|
++-- kubernetes/
+|   +-- base/
+|
++-- helm/
+|   +-- frontend/
+|   +-- reservation/
+|   +-- checkin/
+|
++-- jenkins/
+|   +-- Jenkinsfile
+|
++-- argocd/
+|
++-- monitoring/
+|
++-- scripts/
+|
++-- docs/
+|
++-- README.md
+```
+
+## Local Development Prerequisites
+
+- Git
+- Docker Desktop
+- Docker Compose
+- Java 17
+- Maven 3.9+
+- Node.js 22
+- npm
+
+## Run Locally
+
+Clone the repository:
+
+```bash
+git clone https://github.com/abhayt7/flight-repo.git
+cd flight-repo
+```
+
+Create your local environment file:
 
 ```bash
 cp .env.example .env
+```
+
+Generate a secure JWT signing key:
+
+```bash
 openssl rand -hex 32
 ```
 
-3. Put the generated random value into `JWT_SECRET` in `.env`; set unique local-only MySQL root and application passwords. Do not use credentials from the original ZIP.
-4. Validate and start:
+Update `.env` with unique local-only passwords and the generated JWT secret.
+
+Validate Docker Compose:
 
 ```bash
-docker compose --env-file .env -f deploy/local/docker-compose.yml config
-docker compose --env-file .env -f deploy/local/docker-compose.yml build
-docker compose --env-file .env -f deploy/local/docker-compose.yml up -d
+docker compose --env-file .env \
+-f deploy/local/docker-compose.yml config
 ```
 
-5. Open **http://localhost:8088**. Check status and logs:
+Build the containers:
 
 ```bash
-docker compose --env-file .env -f deploy/local/docker-compose.yml ps
-docker compose --env-file .env -f deploy/local/docker-compose.yml logs -f reservation checkin frontend mysql
+docker compose --env-file .env \
+-f deploy/local/docker-compose.yml build
 ```
 
-6. Test the actual user flow in the browser: register, login, add/search flights, book a flight, view booking, download ticket, then check in with the booking ID.
-
-Stop without deleting local database data:
+Start the application:
 
 ```bash
-docker compose --env-file .env -f deploy/local/docker-compose.yml down
+docker compose --env-file .env \
+-f deploy/local/docker-compose.yml up -d
 ```
 
-Delete local database data only when you intentionally want a clean reset:
+Verify containers:
 
 ```bash
-docker compose --env-file .env -f deploy/local/docker-compose.yml down -v
+docker compose --env-file .env \
+-f deploy/local/docker-compose.yml ps
 ```
 
-## What was added or changed
+Access the application:
 
-- Externalized database and JWT signing secrets to environment variables; removed the hardcoded default admin login.
-- Added Flyway migrations and set Hibernate to validate the schema rather than silently altering it.
-- Added Spring Boot Actuator health and Prometheus endpoints.
-- Tightened user profile and booking ownership checks and prevented password hashes from being serialized in API responses.
-- Added multi-stage, non-root backend Docker images.
-- Added a production Nginx frontend image with same-origin reverse proxying to both APIs.
-- Added Docker Compose for the complete local stack.
-- Added Terraform for VPC, private EKS worker nodes, ECR and private RDS.
-- Added Kubernetes base manifests and three Helm charts.
-- Added a Jenkins CI pipeline that builds, tests, scans and pushes immutable ECR images, then updates a separate GitOps repository.
-- Added Argo CD application definitions and Prometheus/Grafana installation material.
+```text
+http://localhost:8088
+```
 
-## Deployment stages
+## AWS Infrastructure Provisioning
 
-1. Local Compose and end-to-end application validation.
-2. Review/fix business-logic and authentication issues; verify Flyway migrations against the actual MySQL schema.
-3. Terraform state bootstrap, then AWS infrastructure plan/apply.
-4. RDS schema/user bootstrap and AWS Secrets Manager setup.
-5. EKS add-ons: Metrics Server, Nginx Ingress, cert-manager and Argo CD.
-6. ECR build/push through Jenkins and image promotion through GitOps.
-7. Prometheus/Grafana/Alertmanager and alert verification.
-8. Failure injection, rollback, backup/restore, load and security tests.
+Terraform provisions:
 
-## Critical security notice
+- VPC and networking
+- Public and private subnets
+- NAT Gateway
+- IAM roles and policies
+- EKS cluster and managed node group
+- ECR repositories
+- Private RDS MySQL
 
-The original archive included hardcoded database passwords, a hardcoded JWT signing key, environment secrets, public IP addresses and old Jenkins/SonarQube setup values. Those were removed from this clean copy and replaced with environment-variable configuration. If any original values are real or were ever active, rotate them immediately and remove them from the original Git history. The old archive should not be pushed to a public repository unchanged.
+Validate the Terraform configuration before provisioning:
 
-## Production-readiness caveats
+```bash
+terraform fmt -check -recursive
+terraform init
+terraform validate
+terraform plan -var-file=dev.tfvars
+```
 
-This is a practical engineering lab baseline, not a certification that the supplied application is production-safe. The application source itself still needs code-level review and functional testing. In particular:
+Review the plan and estimated costs before applying.
 
-- Confirm the Flyway schema matches Hibernate's generated naming/types using a clean MySQL database.
-- Review booking/seat allocation concurrency, transaction boundaries and validation.
-- Review JWT expiry, signing algorithm/key handling and role authorization in the reservation service.
-- The check-in service now validates JWTs through a filter, but the end-to-end authorization flow must be tested with real booking tokens.
-- Keep the RDS instance private. Create the `checkin_db` schema and least-privilege DB user using a trusted host inside the VPC; see `database/rds-bootstrap.sql.example`.
-- Keep AWS Secrets Manager values out of Git. The helper script syncs a Secrets Manager JSON secret to a Kubernetes Secret; for larger production environments, use External Secrets Operator or the Secrets Store CSI Driver with workload identity.
-- The Terraform dev stack uses one NAT Gateway, two small EKS worker nodes and single-AZ small RDS. It incurs ongoing AWS charges and is not a high-availability production topology. Review costs and destroy it when finished.
-- The EKS cluster version is set to 1.37 based on the current AWS supported-version page. Check AWS support and provider compatibility again before applying.
-- The Jenkins agent must have Docker, AWS CLI v2, Trivy, Git, JDK 17, Maven 3.9, and SSH-agent support. Its AWS identity needs ECR push permissions. Configure SonarQube in Jenkins as `SonarQube` and tools as `JDK17` and `Maven-3.9`.
-- Create a separate private GitOps repository using the contents of `gitops-repository/`; configure its SSH deploy key in Jenkins as `gitops-deploy-key` and register its repository credentials in Argo CD.
+## Kubernetes Deployment
 
-## Validation status
+The application is deployed using Kubernetes Deployments and Services.
 
-The ZIP contents and generated configuration files were inspected. YAML and Docker Compose files parse as YAML. This environment does not have Docker, Maven, Terraform or Helm installed, so image builds, Java compilation, Terraform validation/plan, Helm rendering, AWS deployment and browser-level business-flow tests have **not** been executed here. Run those checks on your Ubuntu workstation before treating the deployment as verified.
+Key capabilities:
 
-For the AWS phase, see `terraform/README.md`, `docs/production-deployment-flow.md`, `docs/operations-runbook.md`, `kubernetes/README.md`, and `monitoring/README.md`. The current EKS version default is 1.37; AWS lists it under standard support as of this project date. Check the lifecycle page before applying because support windows change: https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
-=======
-# flight-repo
->>>>>>> 6830fc523fb85f660e691d26dbc56744ac1e6bad
+- Separate deployments for frontend and backend services.
+- Health checks and readiness probes.
+- CPU and memory resource requests and limits.
+- Horizontal Pod Autoscaling.
+- Network policies.
+- Rolling updates and rollback.
+- Ingress-based routing.
+
+## Monitoring and Observability
+
+Prometheus collects application and cluster metrics.
+
+Grafana provides dashboards for:
+
+- CPU and memory usage.
+- Pod health.
+- Application availability.
+- Request and application metrics.
+- Kubernetes resource utilization.
+
+CloudWatch provides AWS infrastructure and application log monitoring.
+
+## Security Practices
+
+- Store secrets outside Git.
+- Use IAM roles instead of long-lived AWS access keys where possible.
+- Use private RDS networking.
+- Enable ECR image scanning.
+- Scan Docker images using Trivy.
+- Use HTTPS and TLS certificates.
+- Apply Kubernetes RBAC and NetworkPolicies.
+- Avoid running application containers as root.
+- Use immutable image tags.
+- Restrict public access to AWS infrastructure.
+
+## Operational Validation
+
+The project will be considered validated only after:
+
+- Both backend applications build and pass tests.
+- Frontend production build succeeds.
+- All Docker containers run successfully.
+- Registration, login, booking and check-in work.
+- Database migrations succeed.
+- Terraform validation and AWS deployment succeed.
+- Kubernetes workloads become healthy.
+- Jenkins pipeline completes successfully.
+- Argo CD synchronization succeeds.
+- Prometheus targets report healthy status.
+- Grafana dashboards display metrics.
+- Deployment rollback is tested.
+- Database backup and restoration are tested.
+
+## Important Note
+
+This is a production-style DevOps learning project. A successful deployment alone does not establish production readiness. Security, availability, performance, recovery, database consistency, and cost controls must be independently verified.
+
+AWS resources such as EKS, NAT Gateway, EC2, RDS and load balancers incur charges. Review costs before provisioning and clean up learning infrastructure after completing the exercises.
+
+---
+
+**Maintained by:** Abhay Tarone
+
+**Project:** Flight Reservation System – AWS DevOps Implementation
