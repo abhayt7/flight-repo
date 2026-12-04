@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Flight Reservation System — DevOps Practice Project
 
 This is an implementation workspace built from the Flight Reservation System ZIP supplied for this exercise. It retains the original React frontend and two Spring Boot backend services, then adds repeatable local container deployment and a learning path for AWS EKS, Terraform, Helm, Jenkins, Argo CD and monitoring.
@@ -100,3 +101,6 @@ This is a practical engineering lab baseline, not a certification that the suppl
 The ZIP contents and generated configuration files were inspected. YAML and Docker Compose files parse as YAML. This environment does not have Docker, Maven, Terraform or Helm installed, so image builds, Java compilation, Terraform validation/plan, Helm rendering, AWS deployment and browser-level business-flow tests have **not** been executed here. Run those checks on your Ubuntu workstation before treating the deployment as verified.
 
 For the AWS phase, see `terraform/README.md`, `docs/production-deployment-flow.md`, `docs/operations-runbook.md`, `kubernetes/README.md`, and `monitoring/README.md`. The current EKS version default is 1.37; AWS lists it under standard support as of this project date. Check the lifecycle page before applying because support windows change: https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+=======
+# flight-repo
+>>>>>>> 6830fc523fb85f660e691d26dbc56744ac1e6bad
