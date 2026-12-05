@@ -29,16 +29,8 @@ function FlightSearch() {
                 },
 
             });
-            // setFlights(response.data);
-            // if (response.data.length === 0) {
-            //     toast.error("No flights on the selected date");
-            // }
-            const flightsWithPrices = response.data.map((flight) => ({
-                ...flight,
-                price: (Math.random() * 15000 + 3500).toFixed(2),
-            }));
-            setFlights(flightsWithPrices);
-            if (flightsWithPrices.length === 0) {
+            setFlights(response.data);
+            if (response.data.length === 0) {
                 toast.error("No flights on the selected date");
             }
 
@@ -69,6 +61,7 @@ function FlightSearch() {
                     destination: flight.destination,
                     departureDate: flight.departureDate,
                     flightFare: flight.price,
+                    availableSeats: flight.availableSeats,
                 },
             });
             
@@ -115,10 +108,17 @@ function FlightSearch() {
                             <td>{flight.origin}</td>
                             <td>{flight.destination}</td>
                             <td>{flight.departureTime}</td>
-                            <td>{index + 5}</td>
-                            <th>₹ {flight.price}</th>
-                            <td><button className='btn btn-success' onClick={() => handleBooking(flight)}
-                            >Book Flight</button></td>
+                            <td>{flight.availableSeats ?? "N/A"}</td>
+                            <td>₹ {flight.price ?? "N/A"}</td>
+                            <td>
+                                <button
+                                    className='btn btn-success'
+                                    onClick={() => handleBooking(flight)}
+                                    disabled={!flight.availableSeats || flight.availableSeats <= 0}
+                                >
+                                    Book Flight
+                                </button>
+                            </td>
                         </tr>)
                     }
                 </tbody>

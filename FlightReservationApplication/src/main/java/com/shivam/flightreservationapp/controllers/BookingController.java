@@ -51,30 +51,27 @@ public class BookingController {
 	private FlightRepository flightRepository;
 	
 	
-	@PostMapping("/book")
-	public ResponseEntity<?> bookFlight(@RequestParam Long flightId, @RequestParam String seatNumber, Authentication authentication) {
-		User user = userRepository.findByUsername(authentication.getName())
-				.orElseThrow(() -> new UsernameNotFoundException("User not found"));
-		Flight flight = flightRepository.findById(flightId).orElse(null);
-		if (flight == null) {
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Flight not found");
-		}
+        @PostMapping("/book")
+        public ResponseEntity<?> bookFlight(
+                @RequestParam Long flightId,
+                @RequestParam String seatNumber,
+                Authentication authentication) {
 
-		Booking booking = new Booking();
-		booking.setUser(user);
-		booking.setFlight(flight);
-		booking.setBookingDate(LocalDate.now());
-		booking.setSeatNumber(seatNumber);
-		booking = bookingRepository.save(booking);
+                User user = userRepository.findByUsername(authentication.getName())
+                        .orElseThrow(() ->
+                                new UsernameNotFoundException("User not found"));
 
-//		try {
-//			String pdfPath = ticketPdfGeneratorService.generateTicketPdf(user, flight, booking);
-//			return ResponseEntity.ok("Booking successful. Ticket saved at: " + pdfPath);
-//		} catch (Exception e) {
-//			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to generate ticket PDF.");
-//		}
-		return ResponseEntity.ok("Booking successful! Your booking ID is: " + booking.getId());
-	}
+                try {
+                        Booking booking = bookingService.bookFlight(
+                                user.getId(), flightId, seatNumber);
+
+                        return ResponseEntity.ok(
+                                "Booking successful! Your booking ID is: " + booking.getId());
+
+                } catch (IllegalArgumentException | IllegalStateException ex) {
+                        return ResponseEntity.badRequest().body(ex.getMessage());
+                }
+        }
 
 	@GetMapping("/user/{userId}")
 	public ResponseEntity<?> getUserBookings(@PathVariable Long userId, Authentication authentication) {
@@ -152,4 +149,10 @@ public class BookingController {
 	                .body(null);
 	    }
 	}
+
+    private boolean isAdmin(Authentication authentication) {
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
+    }
+
 }
