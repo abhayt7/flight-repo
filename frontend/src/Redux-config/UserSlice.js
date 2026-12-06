@@ -21,7 +21,7 @@ const slice = createSlice({
             state.id= id;
             
         },
-        signOut:(state, action)=>{
+        signOut:(state)=>{
             state.email=null;
             state.token=null;
             state.roles=[];

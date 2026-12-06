@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useSelector } from "react-redux";
 import api from '../api';
 import { ToastContainer } from "react-toastify";
@@ -7,7 +7,7 @@ export default function ViewadminList(){
     const { token } = useSelector((store) => store.user);
     const [user, setUser] = useState([]);
     
-    const getAdmins= async(e)=>{
+    const getAdmins= useCallback(async()=>{
         try {
             const response = await api.get(`/users/userList`, {
                 headers: {
@@ -21,12 +21,12 @@ export default function ViewadminList(){
         } catch (error) {
             console.log('Error  getting user details:', error);
         }
-    }
+    }, [token]);
 
     useEffect(() => {
         getAdmins();
         console.log("called admin list")
-    }, []);
+    }, [getAdmins]);
     return <>
         <ToastContainer/>
         <div className='booking-list p-5'>

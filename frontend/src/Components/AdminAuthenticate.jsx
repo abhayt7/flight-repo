@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
 import { Navigate } from "react-router-dom";
 
@@ -8,3 +9,7 @@ export default function AdminAuthenticate({children}){
     else
       return <Navigate to={"/"} />
 }
+
+AdminAuthenticate.propTypes = {
+    children: PropTypes.node.isRequired,
+};

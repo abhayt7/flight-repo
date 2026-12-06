@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import api from "../api";
 import { useSelector } from "react-redux";
 import { toast, ToastContainer } from "react-toastify";
@@ -8,7 +8,7 @@ export default function ViewFlightsList() {
     const [flights, setFlights] = useState([]);
     const {token} = useSelector((store) => store.user);
 
-    const allFlights = async () => {
+    const allFlights = useCallback(async () => {
         try {
             const response = await api.get(`/flights/all`, {
                 headers: {
@@ -21,12 +21,12 @@ export default function ViewFlightsList() {
         } catch (error) {
             console.log('Error booking flights:', error);
         }
-    };
+    }, [token]);
 
     useEffect(() => {
         allFlights();
         console.log("All flights called")
-    }, []);
+    }, [allFlights]);
 
     const deleteFlight = async(id)=>{
         try {

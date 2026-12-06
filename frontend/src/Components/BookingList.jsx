@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import api from '../api';
 import { useSelector } from 'react-redux';
 import { ToastContainer } from 'react-toastify';
@@ -12,7 +12,7 @@ function BookingsList() {
         return new Date(departureDate) < new Date(today);
     };
 
-    const allBooking = async () => {
+    const allBooking = useCallback(async () => {
         try {
             const response = await api.get(`/bookings/user/${id}`, {
                 headers: {
@@ -25,12 +25,12 @@ function BookingsList() {
         } catch (error) {
             console.log('Error booking flights:', error);
         }
-    };
+    }, [id, token]);
 
     useEffect(() => {
         allBooking();
         console.log("called")
-    }, []);
+    }, [allBooking]);
 
     const downloadTicket = async (id) => {
         try {

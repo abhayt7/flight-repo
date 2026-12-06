@@ -1,7 +1,8 @@
-import { Link } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { signOut } from "../Redux-config/UserSlice";
 
 export default function CheckInDone(){
+    const dispatch = useDispatch();
     return <>
         <div className="checkin-done ">
             <div className="">

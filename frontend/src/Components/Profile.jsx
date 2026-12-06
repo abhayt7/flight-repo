@@ -1,13 +1,13 @@
 
 import { useSelector } from "react-redux"
 import api from '../api';
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ToastContainer } from "react-toastify";
 import { Link } from "react-router-dom";
 export default function Profile() {
     const { id, token } = useSelector((store) => store.user)
     const [user, setUser] = useState([]);
-    const handleData = async (e) => {
+    const handleData = useCallback(async () => {
         try {
             const response = await api.get(`/users/${id}`,
                 {
@@ -21,11 +21,11 @@ export default function Profile() {
             console.log(token + "and  " + id)
             console.log("errorrrrrrrr...." + error)
         }
-    };
+    }, [id, token]);
 
     useEffect(() => {
         handleData();
-    }, []);
+    }, [handleData]);
 
     return <>
         <ToastContainer />

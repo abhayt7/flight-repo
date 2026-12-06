@@ -11,7 +11,7 @@ export default function Payment() {
     console.log( "id payment page "+flightId);
     const handleBooking = async () => {
         try {
-            const response = await api.post('/bookings/book',
+            await api.post('/bookings/book',
                 {},
                 {
                     params: {

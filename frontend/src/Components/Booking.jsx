@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import api from '../api';
 import { useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -25,7 +25,7 @@ function Booking() {
         }
         try {
 
-            const response = await api.post('/bookings/book',
+            await api.post('/bookings/book',
                 {
                    
                 },
@@ -60,7 +60,7 @@ function Booking() {
 
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
-    const handleData = async (e) => {
+    const handleData = useCallback(async () => {
         try {
             const response = await api.get(`/users/${id}`,
                 {
@@ -74,12 +74,14 @@ function Booking() {
 
             console.log("errorrrrrrrr...." + error) 
         }
-    };
+    }, [id, token]);
 
     useEffect(() => {
         handleData();
+    }, [handleData]);
+
+    useEffect(() => {
         setSeatNumber(generateSeatNumber());
-        console.log("called" + seatNumber)
     }, []);
 
     return <>

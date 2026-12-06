@@ -19,7 +19,7 @@ export default function AddFlight() {
         //const formattedDate = departureDate ? new Date(departureDate).toISOString().slice(0, 10) : '';
         const formattedTime = `${departureDate}T${departureTime}:00`
         try {
-            const response = await api.post("/flights/create", 
+            await api.post("/flights/create", 
                 {flightNumber, origin, destination, departureDate, departureTime: `${departureDate}T${departureTime}:00`,}, 
                 {
                 headers: {

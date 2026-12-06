@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api";
@@ -41,7 +41,7 @@ export default function Update() {
         }
     };
 
-    const handleData = async (e) => {
+    const handleData = useCallback(async () => {
         try {
             const response = await api.get(`/users/${id}`,
                 {
@@ -56,11 +56,11 @@ export default function Update() {
         } catch (error) {
             console.log("errorrrrrrrr...." + error)
         }
-    };
+    }, [id, token]);
 
     useEffect(() => {
         handleData();
-    }, []);
+    }, [handleData]);
 
     return <>
         <ToastContainer />

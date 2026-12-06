@@ -1,9 +1,8 @@
 import axios from "axios";
 import { useState } from "react"
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
-import { signOut } from "../Redux-config/UserSlice";
 
 
 
@@ -12,13 +11,12 @@ export default function CheckInDashboard() {
     const [numberOfBags, setNumberOfBags] = useState('');
     const { token } = useSelector((store) => store.user);
     const navigate = useNavigate();
-    const dispatch = useDispatch();
 
     const performCheckIn = async (e) => {
         e.preventDefault();
         try {
             
-            const response = await axios.post(`${import.meta.env.VITE_API_CHECKIN_URL}/api/checkin/${bookingId}`,{}, {
+            await axios.post(`${import.meta.env.VITE_API_CHECKIN_URL}/api/checkin/${bookingId}`,{}, {
                 params: {
                     numberOfBags: numberOfBags,
                 },

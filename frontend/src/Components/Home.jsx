@@ -1,6 +1,4 @@
-import { useState } from "react";
-import api from "../api";
-import { Link, Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Hero from "../image/hero img 11 4 png.png";
 
 export default function Home() {
