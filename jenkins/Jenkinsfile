@@ -28,7 +28,7 @@ pipeline {
           set -euo pipefail
           (cd FlightReservationApplication && mvn -B clean verify)
           (cd FlightCheckInApplication && mvn -B clean verify)
-          docker run --rm -v "$PWD/frontend:/workspace" -w /workspace node:22-alpine sh -lc 'npm ci && npm run lint && npm run build' 
+          docker run --rm -v "$PWD/frontend:/workspace" -w /workspace node:22-alpine sh -lc 'npm ci && npm run lint && npm run test:coverage && npm run build'
         '''
       }
     }
@@ -47,6 +47,8 @@ pipeline {
                 -Dsonar.token="$SONAR_AUTH_TOKEN" \
                 -Dsonar.sources=FlightReservationApplication/src/main,FlightCheckInApplication/src/main,frontend/src \
                 -Dsonar.java.binaries=FlightReservationApplication/target/classes,FlightCheckInApplication/target/classes \
+                -Dsonar.coverage.jacoco.xmlReportPaths=FlightReservationApplication/target/site/jacoco/jacoco.xml,FlightCheckInApplication/target/site/jacoco/jacoco.xml \
+                -Dsonar.javascript.lcov.reportPaths=frontend/coverage/lcov.info \
                 -Dsonar.sourceEncoding=UTF-8
               '''
             }

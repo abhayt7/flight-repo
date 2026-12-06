@@ -11,3 +11,4 @@ crash.log
 .DS_Store
 terraform/backend.tf
 terraform/*.tfvars
+frontend/coverage/
